@@ -10,6 +10,11 @@ homepage = "https://github.com/ichaida/jbhttp"
 keywords = ["http", "jetbrains", "http-client", "tui", "ratatui"]
 categories = ["command-line-utilities", "development-tools::testing", "network-programming"]
 
+[features]
+default = ["cli", "tui"]
+cli = ["dep:clap", "dep:colored", "tui"]
+tui = ["dep:ratatui", "dep:crossterm"]
+
 [lib]
 name = "jbhttp"
 path = "src/lib.rs"
@@ -17,19 +22,20 @@ path = "src/lib.rs"
 [[bin]]
 name = "jbhttp"
 path = "src/main.rs"
+required-features = ["cli"]
 
 [dependencies]
 base64 = "0.22"
 boa_engine = "0.20"
 chrono = { version = "0.4", features = ["serde"] }
-clap = { version = "4.5", features = ["derive"] }
-colored = "3"
-crossterm = { version = "0.28", features = ["event-stream"] }
+clap = { version = "4.5", features = ["derive"], optional = true }
+colored = { version = "3", optional = true }
+crossterm = { version = "0.28", features = ["event-stream"], optional = true }
 futures-util = "0.3"
 indexmap = { version = "2", features = ["serde"] }
 pkcs8 = { version = "0.10", features = ["encryption", "pem", "pkcs5"] }
 rand = "0.9"
-ratatui = "0.29"
+ratatui = { version = "0.29", optional = true }
 regex = "1"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "http2", "multipart", "json", "gzip", "brotli", "deflate"] }
 serde = { version = "1", features = ["derive"] }

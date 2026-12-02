@@ -2,7 +2,7 @@ use crate::curl::request_to_curl;
 use crate::env::EnvStore;
 use crate::error::Result;
 use crate::executor::{ExecutionOptions, ExecutionSession};
-use crate::model::{ExecutionOutcome, HttpFile, HttpRequest, RequestBody, ResolvedRequest};
+use crate::model::{ExecutionOutcome, HttpFile, HttpRequest, ResolvedRequest};
 use crate::parser::parse_file;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use indexmap::IndexMap;
@@ -626,107 +626,4 @@ impl AppState {
     }
 }
 
-pub fn discover_http_files(root: &Path) -> Vec<PathBuf> {
-    let mut files = Vec::new();
-    collect_http_files(root, 0, &mut files);
-    files.sort();
-    files
-}
-
-fn collect_http_files(dir: &Path, depth: usize, out: &mut Vec<PathBuf>) {
-    if depth > 3 {
-        return;
-    }
-    let Ok(entries) = std::fs::read_dir(dir) else {
-        return;
-    };
-    for entry in entries.flatten() {
-        let path = entry.path();
-        let name = entry.file_name();
-        let name_str = name.to_string_lossy();
-        if path.is_dir() {
-            if matches!(
-                name_str.as_ref(),
-                "target" | ".git" | "node_modules" | ".idea" | "dist" | "build"
-            ) {
-                continue;
-            }
-            collect_http_files(&path, depth + 1, out);
-        } else if let Some(ext) = path.extension().and_then(|e| e.to_str()) {
-            if ext.eq_ignore_ascii_case("http") || ext.eq_ignore_ascii_case("rest") {
-                out.push(path);
-            }
-        }
-    }
-}
-
-pub fn display_rel(base: &Path, path: &Path) -> String {
-    path.strip_prefix(base)
-        .unwrap_or(path)
-        .to_string_lossy()
-        .into_owned()
-}
-
-pub fn format_resolved_request(req: &ResolvedRequest) -> String {
-    let mut out = format!("{} {}\n", req.method, req.url);
-    for h in &req.headers {
-        out.push_str(&format!("{}: {}\n", h.name, h.value));
-    }
-    match &req.body {
-        RequestBody::Empty => {}
-        RequestBody::Text(t) => {
-            out.push('\n');
-            out.push_str(t);
-        }
-        RequestBody::File {
-            path,
-            substitute_vars,
-        } => {
-            out.push_str(&format!(
-                "\n{} {path}",
-                if *substitute_vars { "<@" } else { "<" }
-            ));
-        }
-        RequestBody::GraphQl { query, variables } => {
-            out.push('\n');
-            out.push_str(query);
-            if let Some(v) = variables {
-                out.push_str("\n\n");
-                out.push_str(v);
-            }
-        }
-        RequestBody::Multipart { boundary, parts } => {
-            out.push('\n');
-            for p in parts {
-                out.push_str(&format!("--{boundary}\n"));
-                for h in &p.headers {
-                    out.push_str(&format!("{}: {}\n", h.name, h.value));
-                }
-                out.push('\n');
-                match &p.body {
-                    crate::model::MultipartBody::Text(t) => out.push_str(t),
-                    crate::model::MultipartBody::File { path, .. } => {
-                        out.push_str(&format!("< {path}"));
-                    }
-                }
-                out.push('\n');
-            }
-            out.push_str(&format!("--{boundary}--"));
-        }
-        RequestBody::WebSocket(actions) => {
-            out.push('\n');
-            for a in actions {
-                match a {
-                    crate::model::WsAction::Send(m) => {
-                        out.push_str(m);
-                        out.push_str("\n===\n");
-                    }
-                    crate::model::WsAction::WaitForServer => {
-                        out.push_str("=== wait-for-server\n");
-                    }
-                }
-            }
-        }
-    }
-    out
-}
+pub use crate::workspace::{discover_http_files, display_rel, format_resolved_request};

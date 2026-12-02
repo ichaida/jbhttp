@@ -1,4 +1,5 @@
 pub mod auth;
+#[cfg(feature = "cli")]
 pub mod cli;
 pub mod cookies;
 pub mod curl;
@@ -10,8 +11,10 @@ pub mod model;
 pub mod parser;
 pub mod redact;
 pub mod script;
+#[cfg(feature = "tui")]
 pub mod tui;
 pub mod variables;
+pub mod workspace;
 
 pub use env::EnvStore;
 pub use error::{JbHttpError, Result};
