@@ -2,10 +2,16 @@
 **/*.rs.bk
 *.pdb
 
+# Desktop (Tauri v2 + Vite) build artifacts
+desktop/node_modules/
+desktop/dist/
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
+
 # JetBrains HTTP Client private secrets & runtime artifacts
 http-client.private.env.json
 *.private.env.json
-.idea/httpRequests/
+**/.idea/httpRequests/
 
 # OS & editor files
 .DS_Store

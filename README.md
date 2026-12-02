@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/Rust-2021-orange.svg)](https://www.rust-lang.org/)
 
-A fast, standalone Rust implementation of the [JetBrains HTTP Client](https://www.jetbrains.com/help/idea/http-client-in-product-code-editor.html) featuring a **reusable Rust library**, an **`ijhttp`-compatible CLI runner**, and an interactive **[Ratatui](https://ratatui.rs/) Terminal UI**.
+A fast, standalone Rust implementation of the [JetBrains HTTP Client](https://www.jetbrains.com/help/idea/http-client-in-product-code-editor.html) featuring a **reusable Rust library**, an **`ijhttp`-compatible CLI runner**, an interactive **[Ratatui](https://ratatui.rs/) Terminal UI**, and a native **JetBrains-style Desktop IDE UI built with [Tauri v2](https://v2.tauri.app/)**.
 
 Run, test, and inspect `.http` and `.rest` files anywhere — in your terminal, CI/CD pipelines, or embedded inside your own Rust tools — without needing a JVM or IDE open.
 
@@ -32,10 +32,70 @@ Run, test, and inspect `.http` and `.rest` files anywhere — in your terminal, 
   - **JetBrains-Compatible Persistence**: `.idea/httpRequests/http-client.cookies` (300-cookie cap, `-1` expiry) and `http-requests-log.http` (last 50 requests), both written with `0600` owner-only permissions on Unix.
 - **Bidirectional cURL Conversion**: `jbhttp from-curl` and `jbhttp to-curl`.
 - **Interactive Ratatui TUI**: split-pane workspace with syntax-highlighted `.http` and JSON views, Source vs. Resolved preview, live environment & file switchers, non-blocking async execution, and `$EDITOR` integration.
+- **Native Desktop IDE (Tauri v2)**: JetBrains IntelliJ IDEA New UI–inspired desktop app (`desktop/`) directly powered by the `jbhttp` core crate:
+  - **CodeMirror 6 `.http` & JSON Editor**: syntax highlighting, clickable green **▶** gutter run buttons beside every request, **code folding** (`###` request sections, `< {% ... %}` / `> {% ... %}` JS blocks, JSON/GraphQL `{}`/`[]` bodies, multipart parts, and `.env.json` blocks) with Collapse/Expand All, **context-aware autocomplete** (`{{variables}}`, `$dynamic` built-ins, `# @directives`, HTTP methods, headers), **`{{variable}}` hover tooltips**, bracket matching/auto-closing, and JetBrains-styled `Cmd/Ctrl+F` Find & Replace.
+  - **IDE Shell & Tool Windows**: draggable overlay titlebar (double-click to maximize), **`Cmd/Ctrl+K` Search Everywhere / Command Palette**, collapsible **Project & Requests Structure** sidebar, multi-tab editor with live `Resolved Preview`, **cURL Import/Export** modal, and resizable bottom **Services** tool window (filterable run history + Response with inline search & Pretty/Raw toggle, Headers, Tests & Logs, Variables, Cookies, and cURL tabs).
+  - **Themes & Security**: JetBrains New UI Dark & Light themes, workspace path-traversal sandboxing, and private secret masking by default across Variables, Hover Tooltips, Resolved Preview, and cURL Export.
 
 ---
 
 ## Installation
+
+### Homebrew (macOS & Linux)
+
+```bash
+brew install ichaida/tap/jbhttp
+```
+
+Or tap first:
+
+```bash
+brew tap ichaida/tap
+brew install jbhttp
+```
+
+Maintainers can bootstrap or update the tap repository with:
+
+```bash
+./packaging/homebrew/setup-tap.sh --tag v0.1.0
+```
+
+Or test a local source build via Homebrew before tagging a release:
+
+```bash
+./packaging/homebrew/install-local.sh
+```
+
+### GitHub Actions (CI)
+
+Use the composite action (`action.yml`) directly in any GitHub Actions workflow — it downloads the prebuilt release binary for Linux/macOS/Windows, verifies its SHA-256 checksum, adds `jbhttp` to `PATH`, and optionally runs your `.http` test suite with JUnit/JSON reporting:
+
+```yaml
+- uses: actions/checkout@v4
+
+- name: Run API tests with jbhttp
+  uses: ichaida/jbhttp@main
+  with:
+    files: "examples/demo.http"
+    env: dev
+    log-level: headers
+    report: junit
+    report-file: jbhttp-results.xml
+  env:
+    API_KEY: ${{ secrets.API_KEY }} # available via {{$env.API_KEY}}
+```
+
+Or use it in **setup-only mode** (omit `files`) to run custom commands in subsequent steps:
+
+```yaml
+- uses: ichaida/jbhttp@main
+  with:
+    version: "latest"
+
+- run: |
+    jbhttp validate api.http --env staging
+    jbhttp run api.http --env staging --no-history
+```
 
 ### From Source (Cargo)
 
@@ -58,7 +118,43 @@ cargo build --release
 
 ## Quick Start
 
-### 1. Launch the Interactive TUI
+### 1. Launch the Desktop IDE (Tauri v2)
+
+Requires Node.js 20+, `pnpm`, and Rust.
+
+```bash
+cd desktop
+pnpm install
+pnpm tauri dev
+```
+
+To build a release desktop binary/bundle:
+
+```bash
+cd desktop
+pnpm tauri build
+```
+
+Desktop highlights:
+- Click the green **▶** gutter button next to any request (or press `Cmd/Ctrl + Enter`) to run it immediately, or press `Cmd/Ctrl + Shift + Enter` to run all requests sequentially.
+- Hover over any `{{variable}}` to inspect its source (`env`, `private-env`, `file`, `client.global`) and value, or type `{{` / `# @` for live JetBrains autocomplete.
+- Collapse or expand individual `###` requests, JS script blocks, or JSON bodies from the fold gutter (or use the **Collapse All / Expand All** toolbar buttons).
+- Search inside JSON/text responses, switch **Pretty / Raw**, filter past runs in **Services**, and toggle **Resolved Preview**, **cURL Import/Export**, **Dark/Light themes**, and **Private Secret Masking** from the toolbar.
+
+#### Desktop IDE Shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Cmd/Ctrl + Enter` | Run request at cursor |
+| `Cmd/Ctrl + Shift + Enter` | Run all requests in active `.http` file |
+| `Cmd/Ctrl + S` | Save active file (saving `*.env.json` reloads environments) |
+| `Cmd/Ctrl + K` | Open **Search Everywhere / Command Palette** (requests, files, envs, actions) |
+| `Cmd/Ctrl + F` | Find & Replace in editor |
+| `Cmd/Ctrl + B` | Toggle Project / Structure sidebar |
+| `Cmd/Ctrl + J` | Toggle bottom Services tool window |
+| `Cmd/Ctrl + Shift + [` / `]` | Fold / unfold block at cursor |
+
+### 2. Launch the Interactive TUI
 
 Running `jbhttp` with no subcommand (or `jbhttp tui [path]`) opens the Ratatui interface:
 
@@ -86,7 +182,7 @@ jbhttp tui examples/demo.http --env dev
 
 ---
 
-### 2. CLI Usage
+### 3. CLI Usage
 
 ```bash
 # Execute all requests in a file with an environment
@@ -199,11 +295,13 @@ Example `http-client.private.env.json`:
 
 1. **Redaction everywhere by default**: values from `http-client.private.env.json`, private `Security.Auth` secrets, and acquired OAuth2 tokens (including when Base64-encoded inside `Authorization: Basic`) are masked as `***REDACTED***` / `••••••••` in:
    - `.idea/httpRequests/http-requests-log.http`
+   - Desktop IDE **Variables**, **`{{variable}}` hover tooltips**, **Resolved Preview**, and **cURL Export** (toggle via the eye button in the top toolbar)
    - TUI **Variables**, **Resolved preview (`v`)**, and **cURL preview (`c`)** (press `s` to toggle)
    - CLI `run --log-level verbose`, `--report json`, and `to-curl` (pass `--show-secrets` to opt in)
 2. **Restrictive file permissions**: `.idea/httpRequests/http-client.cookies` and `http-requests-log.http` are written with `0600` (owner read/write only) permissions on Unix.
 3. **Encrypted client keys**: passphrase-protected PKCS#8 PEM keys are decrypted in memory using `JBHTTP_CERT_PASSPHRASE` (or `certificatePassphrase` in `SSLConfiguration`).
-4. **Fail-closed explicit env files**: passing `--private-env-file` or `--env-file` for a missing path immediately returns an error rather than silently falling back.
+4. **Workspace path sandboxing (Desktop)**: Tauri file commands canonicalize and verify all paths stay inside the opened workspace folder, blocking path traversal.
+5. **Fail-closed explicit env files**: passing `--private-env-file` or `--env-file` for a missing path immediately returns an error rather than silently falling back.
 
 ---
 
@@ -237,8 +335,9 @@ async fn main() -> jbhttp::Result<()> {
 
 ```text
 src/
-├── lib.rs              # Public library API
+├── lib.rs              # Public library API (cli & tui feature-gated)
 ├── main.rs             # Binary entrypoint
+├── workspace.rs        # Shared .http/env file discovery & resolved request formatter
 ├── cli.rs              # Clap CLI commands, reporters (text / JSON / JUnit)
 ├── parser.rs           # .http / .rest parser
 ├── model.rs            # AST & execution outcome types
@@ -252,18 +351,42 @@ src/
 ├── curl.rs             # Bidirectional cURL <-> .http conversion
 ├── executor/           # Orchestrator + HTTP, GraphQL, and WebSocket transports
 └── tui/                # Interactive Ratatui application, views, and syntax highlighter
+
+desktop/                # Tauri v2 + React + CodeMirror 6 JetBrains-style Desktop App
+├── src/
+│   ├── editor/         # HttpEditor, .http syntax highlighter, run gutter ▶, folding, autocomplete, hover tooltips
+│   ├── components/     # TopToolbar, ProjectSidebar, EditorToolbar, ServicesPanel, ResponseViewer, CurlModal, CommandPalette, StatusBar
+│   └── styles/         # JetBrains New UI Dark & Light theme tokens
+└── src-tauri/          # Tauri v2 Rust backend reusing jbhttp (default-features = false)
+
+action.yml              # Composite GitHub Action for installing & running jbhttp in CI
+.github/workflows/      # CI checks (ci.yml) and cross-platform Release + Homebrew publisher (release.yml)
+packaging/homebrew/     # Homebrew formula template, release formula generator, and tap setup scripts
 ```
 
 ---
 
-## Development & Testing
+## Development, Testing & Releasing
 
 ```bash
+# Core library, CLI & Ratatui TUI
+cargo check --no-default-features
 cargo clippy --all-targets -- -D warnings
 cargo test
+
+# Desktop app (frontend + Tauri v2 Rust backend)
+cd desktop
+pnpm install
+pnpm build
+cargo clippy --all-targets --manifest-path src-tauri/Cargo.toml -- -D warnings
+cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
 All integration tests spin up local in-process HTTP, OAuth2, and WebSocket servers — no external internet access is required to run the full test suite.
+
+### Cutting a Release
+
+Tagging a version (e.g., `git tag v0.1.0 && git push origin v0.1.0`) triggers `.github/workflows/release.yml` to build precompiled binaries for Linux (`x86_64`, `aarch64`), macOS (`arm64`, `x86_64`), and Windows (`x86_64`), publish `checksums.txt` and `jbhttp.rb` to GitHub Releases, and automatically update `ichaida/homebrew-tap` when `HOMEBREW_TAP_TOKEN` is set.
 
 ---
 
