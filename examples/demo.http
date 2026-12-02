@@ -1,0 +1,52 @@
+# JetBrains HTTP Client Demo File
+@apiVersion = v1
+
+### Get Posts (with query params & tests)
+# @name get-posts
+# @timeout 15 s
+GET {{baseUrl}}/posts
+    ?userId=1
+    &_limit=2
+Accept: application/json
+X-Request-Id: {{$uuid}}
+
+> {%
+client.test("Status is 200", function () {
+    client.assert(response.status === 200, "Expected 200 OK");
+});
+client.test("Returned JSON array", function () {
+    client.assert(Array.isArray(response.body), "Expected JSON array");
+    client.assert(response.body.length > 0, "Expected at least one post");
+});
+const firstId = jsonPath(response.body, "$[0].id");
+client.global.set("firstPostId", firstId);
+client.log("Captured firstPostId =", firstId);
+%}
+
+### Create Post (using pre-request script & dynamic vars)
+# @name create-post
+< {%
+request.variables.set("generatedTitle", "jbhttp-demo-" + Math.floor(Math.random() * 1000));
+client.log("Prepared title:", request.variables.get("generatedTitle"));
+%}
+POST {{baseUrl}}/posts
+Content-Type: application/json
+X-Client-Timestamp: {{$isoTimestamp}}
+
+{
+  "title": "{{generatedTitle}}",
+  "body": "Created via jbhttp ({{apiVersion}})",
+  "userId": 1
+}
+
+> {%
+client.test("Post created", function () {
+    client.assert(response.status === 201 || response.status === 200, "Expected 201/200");
+});
+%}
+
+### Fetch Captured Post by Global Variable
+# @name get-captured
+# @no-cookie-jar
+GET {{baseUrl}}/posts/{{firstPostId}}
+Accept: application/json
