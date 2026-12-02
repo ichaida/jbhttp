@@ -1,0 +1,284 @@
+name: "Setup & Run jbhttp"
+description: "Install jbhttp (JetBrains HTTP Client in Rust) from verified release binaries and optionally execute .http/.rest suites in CI"
+author: "Ismail Chaida"
+branding:
+  icon: "send"
+  color: "blue"
+
+inputs:
+  version:
+    description: "jbhttp release version tag (e.g. 'v0.1.0' or '0.1.0') or 'latest'"
+    required: false
+    default: "latest"
+  files:
+    description: "Optional space- or newline-separated .http/.rest files (or globs) to execute immediately after install"
+    required: false
+    default: ""
+  env:
+    description: "Environment name from http-client.env.json (--env)"
+    required: false
+    default: ""
+  env-file:
+    description: "Path to public environment file (--env-file)"
+    required: false
+    default: ""
+  private-env-file:
+    description: "Path to private environment file (--private-env-file)"
+    required: false
+    default: ""
+  name:
+    description: "Run only the request matching this name (--name)"
+    required: false
+    default: ""
+  index:
+    description: "Run only the 1-based request index (--index)"
+    required: false
+    default: ""
+  vars:
+    description: "Newline-separated KEY=VALUE variable overrides (--var)"
+    required: false
+    default: ""
+  log-level:
+    description: "CLI output verbosity: basic | headers | verbose"
+    required: false
+    default: "basic"
+  timeout:
+    description: "Default request read timeout in seconds"
+    required: false
+    default: "60"
+  insecure:
+    description: "Allow insecure TLS certificates (--insecure)"
+    required: false
+    default: "false"
+  dry-run:
+    description: "Resolve variables and pre-scripts without sending network traffic (--dry-run)"
+    required: false
+    default: "false"
+  no-cookies:
+    description: "Disable cookie jar loading and persistence (--no-cookies)"
+    required: false
+    default: "false"
+  no-history:
+    description: "Disable request history logging (--no-history)"
+    required: false
+    default: "true"
+  report:
+    description: "Optional report format: json | junit"
+    required: false
+    default: ""
+  report-file:
+    description: "Optional path to save report output (requires 'report')"
+    required: false
+    default: ""
+  github-token:
+    description: "GitHub token for Release API lookups (avoids rate limiting)"
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  version:
+    description: "Resolved jbhttp release tag that was installed"
+    value: ${{ steps.install.outputs.version }}
+  binary-path:
+    description: "Absolute path to the installed jbhttp executable"
+    value: ${{ steps.install.outputs.binary_path }}
+  report-file:
+    description: "Path to the generated report file (when report-file is set)"
+    value: ${{ steps.run.outputs.report_file }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install jbhttp
+      id: install
+      shell: bash
+      env:
+        JBHTTP_VERSION: ${{ inputs.version }}
+        GH_TOKEN: ${{ inputs.github-token }}
+        JBHTTP_REPO: "ichaida/jbhttp"
+      run: |
+        set -euo pipefail
+
+        # Map GitHub runner OS + architecture to Rust target triple
+        case "${RUNNER_OS}" in
+          Linux)
+            case "${RUNNER_ARCH}" in
+              X64)   TARGET="x86_64-unknown-linux-musl" ;;
+              ARM64) TARGET="aarch64-unknown-linux-gnu" ;;
+              *) echo "::error::Unsupported Linux arch: ${RUNNER_ARCH}"; exit 1 ;;
+            esac
+            EXT="tar.gz"
+            BIN_NAME="jbhttp"
+            ;;
+          macOS)
+            case "${RUNNER_ARCH}" in
+              X64)   TARGET="x86_64-apple-darwin" ;;
+              ARM64) TARGET="aarch64-apple-darwin" ;;
+              *) echo "::error::Unsupported macOS arch: ${RUNNER_ARCH}"; exit 1 ;;
+            esac
+            EXT="tar.gz"
+            BIN_NAME="jbhttp"
+            ;;
+          Windows)
+            case "${RUNNER_ARCH}" in
+              X64) TARGET="x86_64-pc-windows-msvc" ;;
+              *) echo "::error::Unsupported Windows arch: ${RUNNER_ARCH}"; exit 1 ;;
+            esac
+            EXT="zip"
+            BIN_NAME="jbhttp.exe"
+            ;;
+          *)
+            echo "::error::Unsupported OS: ${RUNNER_OS}"
+            exit 1
+            ;;
+        esac
+
+        # Resolve tag ('latest' -> GitHub Releases API)
+        if [ "${JBHTTP_VERSION}" = "latest" ] || [ -z "${JBHTTP_VERSION}" ]; then
+          AUTH_HEADER=()
+          if [ -n "${GH_TOKEN:-}" ]; then
+            AUTH_HEADER=(-H "Authorization: Bearer ${GH_TOKEN}")
+          fi
+          TAG="$(curl -fsSL "${AUTH_HEADER[@]}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${JBHTTP_REPO}/releases/latest" \
+            | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)"
+          if [ -z "${TAG}" ]; then
+            echo "::error::Could not resolve latest release tag from https://github.com/${JBHTTP_REPO}/releases"
+            exit 1
+          fi
+        else
+          case "${JBHTTP_VERSION}" in
+            v*) TAG="${JBHTTP_VERSION}" ;;
+            *)  TAG="v${JBHTTP_VERSION}" ;;
+          esac
+        fi
+
+        INSTALL_DIR="${RUNNER_TOOL_CACHE:-${HOME}/.cache}/jbhttp/${TAG}/${TARGET}"
+        BIN_PATH="${INSTALL_DIR}/${BIN_NAME}"
+
+        if [ ! -x "${BIN_PATH}" ]; then
+          ARCHIVE="jbhttp-${TAG}-${TARGET}.${EXT}"
+          BASE_URL="https://github.com/${JBHTTP_REPO}/releases/download/${TAG}"
+          TMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "${TMP_DIR}"' EXIT
+
+          echo "Downloading ${ARCHIVE} from ${BASE_URL}..."
+          curl -fsSL -o "${TMP_DIR}/${ARCHIVE}" "${BASE_URL}/${ARCHIVE}"
+          curl -fsSL -o "${TMP_DIR}/checksums.txt" "${BASE_URL}/checksums.txt"
+
+          # Verify SHA-256 checksum
+          EXPECTED_SHA="$(grep " ${ARCHIVE}\$" "${TMP_DIR}/checksums.txt" | awk '{print $1}')"
+          if [ -z "${EXPECTED_SHA}" ]; then
+            echo "::error::Archive '${ARCHIVE}' not found in checksums.txt"
+            exit 1
+          fi
+
+          if command -v sha256sum >/dev/null 2>&1; then
+            ACTUAL_SHA="$(sha256sum "${TMP_DIR}/${ARCHIVE}" | awk '{print $1}')"
+          elif command -v shasum >/dev/null 2>&1; then
+            ACTUAL_SHA="$(shasum -a 256 "${TMP_DIR}/${ARCHIVE}" | awk '{print $1}')"
+          else
+            echo "::error::Neither sha256sum nor shasum found to verify checksum"
+            exit 1
+          fi
+
+          if [ "${ACTUAL_SHA}" != "${EXPECTED_SHA}" ]; then
+            echo "::error::Checksum mismatch for ${ARCHIVE}: expected ${EXPECTED_SHA}, got ${ACTUAL_SHA}"
+            exit 1
+          fi
+          echo "Verified SHA-256 checksum: ${ACTUAL_SHA}"
+
+          mkdir -p "${INSTALL_DIR}"
+          if [ "${EXT}" = "tar.gz" ]; then
+            tar -xzf "${TMP_DIR}/${ARCHIVE}" -C "${INSTALL_DIR}"
+            chmod +x "${BIN_PATH}"
+          else
+            unzip -qo "${TMP_DIR}/${ARCHIVE}" -d "${INSTALL_DIR}"
+          fi
+        fi
+
+        echo "${INSTALL_DIR}" >> "${GITHUB_PATH}"
+        echo "version=${TAG}" >> "${GITHUB_OUTPUT}"
+        echo "binary_path=${BIN_PATH}" >> "${GITHUB_OUTPUT}"
+        "${BIN_PATH}" --version
+
+    - name: Run jbhttp requests
+      id: run
+      if: inputs.files != ''
+      shell: bash
+      env:
+        JBHTTP_BIN: ${{ steps.install.outputs.binary_path }}
+        INPUT_FILES: ${{ inputs.files }}
+        INPUT_ENV: ${{ inputs.env }}
+        INPUT_ENV_FILE: ${{ inputs.env-file }}
+        INPUT_PRIVATE_ENV_FILE: ${{ inputs.private-env-file }}
+        INPUT_NAME: ${{ inputs.name }}
+        INPUT_INDEX: ${{ inputs.index }}
+        INPUT_VARS: ${{ inputs.vars }}
+        INPUT_LOG_LEVEL: ${{ inputs.log-level }}
+        INPUT_TIMEOUT: ${{ inputs.timeout }}
+        INPUT_INSECURE: ${{ inputs.insecure }}
+        INPUT_DRY_RUN: ${{ inputs.dry-run }}
+        INPUT_NO_COOKIES: ${{ inputs.no-cookies }}
+        INPUT_NO_HISTORY: ${{ inputs.no-history }}
+        INPUT_REPORT: ${{ inputs.report }}
+        INPUT_REPORT_FILE: ${{ inputs.report-file }}
+      run: |
+        set -euo pipefail
+
+        ARGS=(run)
+
+        # Expand newline/space-separated file paths or globs safely
+        while IFS= read -r line; do
+          line="$(echo "${line}" | xargs)"
+          [ -z "${line}" ] && continue
+          for expanded in ${line}; do
+            ARGS+=("${expanded}")
+          done
+        done <<< "${INPUT_FILES}"
+
+        [ -n "${INPUT_ENV}" ]              && ARGS+=(--env "${INPUT_ENV}")
+        [ -n "${INPUT_ENV_FILE}" ]         && ARGS+=(--env-file "${INPUT_ENV_FILE}")
+        [ -n "${INPUT_PRIVATE_ENV_FILE}" ] && ARGS+=(--private-env-file "${INPUT_PRIVATE_ENV_FILE}")
+        [ -n "${INPUT_NAME}" ]             && ARGS+=(--name "${INPUT_NAME}")
+        [ -n "${INPUT_INDEX}" ]            && ARGS+=(--index "${INPUT_INDEX}")
+        [ -n "${INPUT_LOG_LEVEL}" ]        && ARGS+=(--log-level "${INPUT_LOG_LEVEL}")
+        [ -n "${INPUT_TIMEOUT}" ]          && ARGS+=(--timeout "${INPUT_TIMEOUT}")
+        [ "${INPUT_INSECURE}" = "true" ]   && ARGS+=(--insecure)
+        [ "${INPUT_DRY_RUN}" = "true" ]    && ARGS+=(--dry-run)
+        [ "${INPUT_NO_COOKIES}" = "true" ] && ARGS+=(--no-cookies)
+        [ "${INPUT_NO_HISTORY}" = "true" ] && ARGS+=(--no-history)
+        [ -n "${INPUT_REPORT}" ]           && ARGS+=(--report "${INPUT_REPORT}")
+
+        if [ -n "${INPUT_VARS}" ]; then
+          while IFS= read -r kv; do
+            kv="$(echo "${kv}" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+            [ -z "${kv}" ] && continue
+            ARGS+=(--var "${kv}")
+          done <<< "${INPUT_VARS}"
+        fi
+
+        set +e
+        if [ -n "${INPUT_REPORT_FILE}" ]; then
+          mkdir -p "$(dirname "${INPUT_REPORT_FILE}")"
+          "${JBHTTP_BIN}" "${ARGS[@]}" > "${INPUT_REPORT_FILE}"
+          EXIT_CODE=$?
+          echo "report_file=${INPUT_REPORT_FILE}" >> "${GITHUB_OUTPUT}"
+          echo "Saved jbhttp report to ${INPUT_REPORT_FILE}"
+        else
+          "${JBHTTP_BIN}" "${ARGS[@]}"
+          EXIT_CODE=$?
+        fi
+        set -e
+
+        if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          {
+            echo "### jbhttp Run Summary"
+            echo "- **Environment:** \`${INPUT_ENV:-none}\`"
+            echo "- **Exit Status:** $([ "${EXIT_CODE}" -eq 0 ] && echo "✅ Passed" || echo "❌ Failed (exit ${EXIT_CODE})")"
+            [ -n "${INPUT_REPORT_FILE}" ] && echo "- **Report:** \`${INPUT_REPORT_FILE}\`"
+          } >> "${GITHUB_STEP_SUMMARY}"
+        fi
+
+        exit "${EXIT_CODE}"
