@@ -1,0 +1,407 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="dark"] {
+  --jb-bg-canvas: #1e1f22;
+  --jb-bg-panel: #2b2d30;
+  --jb-bg-elevated: #313338;
+  --jb-bg-hover: #393b40;
+  --jb-bg-selected: #2e436e;
+  --jb-bg-input: #1e1f22;
+  --jb-border: #393b40;
+  --jb-border-subtle: #2e3035;
+  --jb-text: #dfe1e5;
+  --jb-text-muted: #9da0a8;
+  --jb-text-dim: #6f737a;
+  --jb-accent: #3574f0;
+  --jb-accent-hover: #4682fa;
+  --jb-run-green: #57965c;
+  --jb-run-green-hover: #6aab73;
+  --jb-error: #f75464;
+  --jb-warn: #d9a343;
+  --jb-info: #548af7;
+  --jb-gutter-bg: #1e1f22;
+  --jb-active-line: rgba(46, 67, 110, 0.24);
+  --jb-tab-active-bg: #1e1f22;
+  --jb-scrollbar: #43454a;
+  --jb-scrollbar-hover: #5a5d63;
+
+  /* Syntax tokens (IntelliJ Dark) */
+  --syn-method-get: #6aab73;
+  --syn-method-post: #cf8e6d;
+  --syn-method-put: #56a8f5;
+  --syn-method-patch: #2aacb8;
+  --syn-method-delete: #f75464;
+  --syn-method-graphql: #c77dbb;
+  --syn-method-ws: #2aacb8;
+  --syn-comment: #7a7e85;
+  --syn-directive: #b3ae60;
+  --syn-variable: #d9a343;
+  --syn-header-name: #56a8f5;
+  --syn-string: #6aab73;
+  --syn-number: #2aacb8;
+  --syn-keyword: #cf8e6d;
+  --syn-separator: #c77dbb;
+  --syn-url: #dfe1e5;
+}
+
+[data-theme="light"] {
+  --jb-bg-canvas: #ffffff;
+  --jb-bg-panel: #f7f8fa;
+  --jb-bg-elevated: #ebecf0;
+  --jb-bg-hover: #e3e5eb;
+  --jb-bg-selected: #d4e2ff;
+  --jb-bg-input: #ffffff;
+  --jb-border: #d3d5db;
+  --jb-border-subtle: #e6e8ed;
+  --jb-text: #1f2329;
+  --jb-text-muted: #5a5d63;
+  --jb-text-dim: #818594;
+  --jb-accent: #3574f0;
+  --jb-accent-hover: #2d65d6;
+  --jb-run-green: #369650;
+  --jb-run-green-hover: #2c7d42;
+  --jb-error: #db3b4b;
+  --jb-warn: #b57b16;
+  --jb-info: #3574f0;
+  --jb-gutter-bg: #ffffff;
+  --jb-active-line: rgba(53, 116, 240, 0.07);
+  --jb-tab-active-bg: #ffffff;
+  --jb-scrollbar: #c9ccd6;
+  --jb-scrollbar-hover: #aeb3c2;
+
+  /* Syntax tokens (IntelliJ Light) */
+  --syn-method-get: #067d17;
+  --syn-method-post: #b5610e;
+  --syn-method-put: #0033b3;
+  --syn-method-patch: #0e7c86;
+  --syn-method-delete: #c92a2a;
+  --syn-method-graphql: #871094;
+  --syn-method-ws: #0e7c86;
+  --syn-comment: #8c8c8c;
+  --syn-directive: #8c6d00;
+  --syn-variable: #9e6200;
+  --syn-header-name: #0033b3;
+  --syn-string: #067d17;
+  --syn-number: #1750eb;
+  --syn-keyword: #0033b3;
+  --syn-separator: #871094;
+  --syn-url: #1f2329;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--jb-bg-canvas);
+  color: var(--jb-text);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.font-mono-code {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, Monaco, Consolas, monospace;
+}
+
+/* Custom thin JetBrains scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--jb-scrollbar);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--jb-scrollbar-hover);
+}
+
+/* CodeMirror 6 JetBrains styling */
+.cm-editor {
+  height: 100%;
+  background: var(--jb-bg-canvas);
+  color: var(--jb-text);
+  font-family: "JetBrains Mono", "SF Mono", Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+}
+.cm-editor.cm-focused {
+  outline: none;
+}
+.cm-scroller {
+  overflow: auto;
+  line-height: 1.55;
+  padding-top: 6px;
+}
+.cm-gutters {
+  background-color: var(--jb-gutter-bg) !important;
+  color: var(--jb-text-dim) !important;
+  border-right: 1px solid var(--jb-border-subtle) !important;
+  padding-right: 4px;
+}
+.cm-activeLine {
+  background-color: var(--jb-active-line) !important;
+}
+.cm-activeLineGutter {
+  background-color: var(--jb-active-line) !important;
+  color: var(--jb-text) !important;
+}
+.cm-selectionBackground {
+  background-color: var(--jb-bg-selected) !important;
+}
+.cm-cursor {
+  border-left-color: var(--jb-text) !important;
+}
+
+/* JetBrains Green Gutter ▶ Run Button */
+.cm-jb-run-gutter {
+  width: 24px;
+}
+.cm-jb-run-gutter .cm-gutterElement {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.jb-run-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: none;
+  background: transparent;
+  color: var(--jb-run-green);
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 120ms ease, color 120ms ease, transform 100ms ease;
+}
+.jb-run-btn:hover {
+  background-color: rgba(87, 150, 92, 0.18);
+  color: var(--jb-run-green-hover);
+  transform: scale(1.08);
+}
+.jb-run-btn.running {
+  color: var(--jb-accent);
+  animation: jb-spin 0.9s linear infinite;
+}
+
+@keyframes jb-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Method badge colors */
+.method-badge-GET { color: var(--syn-method-get); }
+.method-badge-POST { color: var(--syn-method-post); }
+.method-badge-PUT { color: var(--syn-method-put); }
+.method-badge-PATCH { color: var(--syn-method-patch); }
+.method-badge-DELETE { color: var(--syn-method-delete); }
+.method-badge-GRAPHQL { color: var(--syn-method-graphql); }
+.method-badge-WEBSOCKET { color: var(--syn-method-ws); }
+
+/* macOS overlay titlebar drag region */
+.jb-drag-region {
+  -webkit-app-region: drag;
+}
+.jb-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* CodeMirror 6 Fold Gutter & Fold Placeholder (JetBrains style) */
+.cm-foldGutter {
+  width: 16px;
+}
+.cm-foldGutter .cm-gutterElement {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+}
+.jb-fold-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  color: var(--jb-text-dim);
+  cursor: pointer;
+  transition: color 120ms ease, background-color 120ms ease;
+}
+.jb-fold-chevron:hover {
+  color: var(--jb-text);
+  background-color: var(--jb-bg-hover);
+}
+.cm-foldPlaceholder {
+  background-color: var(--jb-bg-elevated) !important;
+  border: 1px solid var(--jb-border) !important;
+  color: var(--jb-text-muted) !important;
+  border-radius: 3px;
+  padding: 0 5px;
+  margin: 0 3px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.cm-foldPlaceholder:hover {
+  border-color: var(--jb-accent) !important;
+  color: var(--jb-text) !important;
+}
+
+/* Bracket matching */
+.cm-matchingBracket {
+  background-color: rgba(53, 116, 240, 0.22) !important;
+  outline: 1px solid var(--jb-accent);
+  border-radius: 2px;
+}
+
+/* JetBrains-styled Autocomplete & Hover Tooltips */
+.cm-tooltip {
+  background-color: var(--jb-bg-elevated) !important;
+  border: 1px solid var(--jb-border) !important;
+  border-radius: 6px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4) !important;
+  color: var(--jb-text) !important;
+  font-size: 12px;
+  overflow: hidden;
+}
+.cm-tooltip-autocomplete > ul {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace !important;
+  max-height: 220px !important;
+}
+.cm-tooltip-autocomplete > ul > li {
+  padding: 3px 8px !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cm-tooltip-autocomplete > ul > li[aria-selected] {
+  background-color: var(--jb-bg-selected) !important;
+  color: var(--jb-text) !important;
+}
+.cm-completionDetail {
+  color: var(--jb-text-muted) !important;
+  font-style: normal !important;
+  font-size: 11px;
+}
+.cm-completionInfo {
+  background-color: var(--jb-bg-panel) !important;
+  border-left: 1px solid var(--jb-border) !important;
+  color: var(--jb-text-muted) !important;
+  padding: 6px 10px !important;
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace;
+  font-size: 11px;
+}
+
+.jb-hover-tooltip {
+  padding: 6px 10px;
+  min-width: 180px;
+  max-width: 380px;
+  font-family: "Inter", -apple-system, sans-serif;
+}
+.jb-hover-tooltip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.jb-hover-tooltip-name {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace;
+  font-weight: 600;
+  color: var(--syn-variable);
+}
+.jb-hover-tooltip-badge {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background-color: var(--jb-bg-panel);
+  color: var(--jb-text-muted);
+  border: 1px solid var(--jb-border);
+}
+.jb-hover-tooltip-badge[data-unresolved="true"] {
+  color: var(--jb-warn);
+  border-color: var(--jb-warn);
+}
+.jb-hover-tooltip-value {
+  font-family: "JetBrains Mono", "SF Mono", Menlo, monospace;
+  font-size: 11px;
+  color: var(--jb-text);
+  word-break: break-all;
+}
+
+/* JetBrains-styled CodeMirror Find/Replace Panel (Cmd+F) */
+.cm-panels {
+  background-color: var(--jb-bg-panel) !important;
+  color: var(--jb-text) !important;
+  border-bottom: 1px solid var(--jb-border) !important;
+}
+.cm-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px !important;
+  font-size: 12px !important;
+}
+.cm-search input.cm-textfield {
+  background-color: var(--jb-bg-input) !important;
+  border: 1px solid var(--jb-border) !important;
+  color: var(--jb-text) !important;
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-size: 12px;
+  outline: none;
+}
+.cm-search input.cm-textfield:focus {
+  border-color: var(--jb-accent) !important;
+}
+.cm-search button.cm-button {
+  background: var(--jb-bg-elevated) !important;
+  border: 1px solid var(--jb-border) !important;
+  color: var(--jb-text) !important;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.cm-search button.cm-button:hover {
+  background: var(--jb-bg-hover) !important;
+}
+.cm-search label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--jb-text-muted);
+  font-size: 11px;
+}
+.cm-search button[name="close"] {
+  color: var(--jb-text-muted) !important;
+  cursor: pointer;
+}
+.cm-searchMatch {
+  background-color: rgba(217, 163, 67, 0.28) !important;
+  border-radius: 2px;
+}
+.cm-searchMatch-selected {
+  background-color: rgba(53, 116, 240, 0.45) !important;
+  outline: 1px solid var(--jb-accent);
+}
