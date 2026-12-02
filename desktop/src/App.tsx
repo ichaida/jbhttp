@@ -33,6 +33,7 @@ import { ServicesPanel } from "./components/ServicesPanel";
 import { StatusBar } from "./components/StatusBar";
 import { CurlModal } from "./components/CurlModal";
 import { CommandPalette, type PaletteAction } from "./components/CommandPalette";
+import { BrandIcon } from "./components/BrandIcon";
 
 export default function App() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
@@ -688,11 +689,14 @@ export default function App() {
               </div>
             </div>
           ) : (
-            <div className="flex flex-1 flex-col items-center justify-center gap-2 text-xs text-[var(--jb-text-dim)]">
-              <div className="text-sm font-medium text-[var(--jb-text)]">
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 text-xs text-[var(--jb-text-dim)]">
+              <BrandIcon size={56} />
+              <div className="text-sm font-semibold text-[var(--jb-text)]">
                 jbhttp — JetBrains HTTP Client
               </div>
-              <div>Select a .http file in the Project sidebar or open a workspace folder.</div>
+              <div>
+                Select a .http file in the Project sidebar, press <kbd className="rounded bg-[var(--jb-bg-elevated)] px-1.5 py-0.5 font-mono-code text-[11px] text-[var(--jb-text)]">⌘K</kbd>, or open a workspace folder.
+              </div>
             </div>
           )}
 

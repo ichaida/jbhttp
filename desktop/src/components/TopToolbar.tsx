@@ -12,6 +12,7 @@ import {
   Loader2,
 } from "lucide-react";
 import type { WorkspaceInfo } from "../lib/types";
+import { BrandIcon } from "./BrandIcon";
 
 interface TopToolbarProps {
   workspace: WorkspaceInfo | null;
@@ -78,12 +79,7 @@ export function TopToolbar({
           title={workspace?.root ?? "Open Workspace Folder"}
           className="jb-no-drag flex items-center gap-2 rounded-md px-2 py-1 text-xs font-medium transition-colors hover:bg-[var(--jb-bg-hover)]"
         >
-          <span
-            className="flex h-5 w-5 items-center justify-center rounded text-[10px] font-bold text-white"
-            style={{ backgroundColor: "var(--jb-accent)" }}
-          >
-            JB
-          </span>
+          <BrandIcon size={20} className="shrink-0" />
           <span className="max-w-[180px] truncate text-[var(--jb-text)]">
             {folderName}
           </span>
