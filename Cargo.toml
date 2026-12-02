@@ -1,0 +1,50 @@
+[package]
+name = "jbhttp"
+version = "0.1.0"
+edition = "2021"
+description = "JetBrains HTTP Client implementation in Rust with reusable library, CLI runner, and Ratatui TUI"
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/ichaida/jbhttp"
+homepage = "https://github.com/ichaida/jbhttp"
+keywords = ["http", "jetbrains", "http-client", "tui", "ratatui"]
+categories = ["command-line-utilities", "development-tools::testing", "network-programming"]
+
+[lib]
+name = "jbhttp"
+path = "src/lib.rs"
+
+[[bin]]
+name = "jbhttp"
+path = "src/main.rs"
+
+[dependencies]
+base64 = "0.22"
+boa_engine = "0.20"
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4.5", features = ["derive"] }
+colored = "3"
+crossterm = { version = "0.28", features = ["event-stream"] }
+futures-util = "0.3"
+indexmap = { version = "2", features = ["serde"] }
+pkcs8 = { version = "0.10", features = ["encryption", "pem", "pkcs5"] }
+rand = "0.9"
+ratatui = "0.29"
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "http2", "multipart", "json", "gzip", "brotli", "deflate"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_json_path = "0.7"
+shell-words = "1.1"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+tokio-tungstenite = { version = "0.26", features = ["rustls-tls-webpki-roots"] }
+url = "2"
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+tempfile = "3"
+hyper = { version = "1", features = ["server", "http1", "http2"] }
+hyper-util = { version = "0.1", features = ["tokio", "http1", "http2"] }
+http-body-util = "0.1"
+bytes = "1"
