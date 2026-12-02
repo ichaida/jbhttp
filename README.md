@@ -43,16 +43,19 @@ Run, test, and inspect `.http` and `.rest` files anywhere — in your terminal, 
 
 ### Homebrew (macOS & Linux)
 
+Install the CLI + TUI:
+
 ```bash
 brew install ichaida/tap/jbhttp
 ```
 
-Or tap first:
+Install the macOS Desktop IDE (Apple Silicon & Intel):
 
 ```bash
-brew tap ichaida/tap
-brew install jbhttp
+brew install --cask ichaida/tap/jbhttp-desktop
 ```
+
+Or download prebuilt **CLI archives** (macOS, Linux, Windows) and **Desktop installers** (macOS `.dmg`, Windows `.msi` / `-setup.exe`) directly from [GitHub Releases](https://github.com/ichaida/jbhttp/releases).
 
 Maintainers can bootstrap or update the tap repository with:
 
@@ -386,7 +389,10 @@ All integration tests spin up local in-process HTTP, OAuth2, and WebSocket serve
 
 ### Cutting a Release
 
-Tagging a version (e.g., `git tag v0.1.0 && git push origin v0.1.0`) triggers `.github/workflows/release.yml` to build precompiled binaries for Linux (`x86_64`, `aarch64`), macOS (`arm64`, `x86_64`), and Windows (`x86_64`), publish `checksums.txt` and `jbhttp.rb` to GitHub Releases, and automatically update `ichaida/homebrew-tap` when `HOMEBREW_TAP_TOKEN` is set.
+Tagging a version (e.g., `git tag v0.1.0 && git push origin v0.1.0`) triggers `.github/workflows/release.yml` to build and publish:
+- **CLI + TUI binaries**: Linux (`x86_64`, `aarch64`), macOS (`arm64`, `x86_64`), and Windows (`x86_64`)
+- **Desktop IDE installers (Tauri v2)**: macOS Apple Silicon & Intel (`.dmg`) and Windows `x64` (`.msi` and NSIS `-setup.exe`)
+- **Verification & Homebrew**: `checksums.txt` (SHA-256 for all assets), `jbhttp.rb` (Homebrew Formula), and `jbhttp-desktop.rb` (Homebrew Cask) — automatically pushed to `ichaida/homebrew-tap` when `HOMEBREW_TAP_TOKEN` is configured.
 
 ---
 
