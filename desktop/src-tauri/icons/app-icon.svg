@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bgA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22252C"/>
+      <stop offset="100%" stop-color="#13151A"/>
+    </linearGradient>
+    <linearGradient id="playA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="100%" stop-color="#22C55E"/>
+    </linearGradient>
+    <linearGradient id="barA" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#3574F0"/>
+    </linearGradient>
+    <filter id="shA" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#000" flood-opacity="0.38"/>
+    </filter>
+  </defs>
+  <g filter="url(#shA)">
+    <rect x="82" y="82" width="860" height="860" rx="196" fill="url(#bgA)"/>
+    <rect x="84.5" y="84.5" width="855" height="855" rx="193.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="5"/>
+  </g>
+  <!-- Minimal blue vertical pillar -->
+  <rect x="292" y="302" width="76" height="420" rx="38" fill="url(#barA)"/>
+  <!-- Clean emerald play triangle -->
+  <path d="M 432 332 C 432 302, 466 284, 492 300 L 748 476 C 772 492, 772 532, 748 548 L 492 724 C 466 740, 432 722, 432 692 Z" fill="url(#playA)"/>
+</svg>
