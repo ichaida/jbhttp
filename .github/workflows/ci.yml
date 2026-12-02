@@ -66,6 +66,7 @@ jobs:
       - name: Syntax-check Homebrew & Action scripts
         run: |
           bash -n packaging/homebrew/generate-formula.sh
+          bash -n packaging/homebrew/generate-cask.sh
           bash -n packaging/homebrew/setup-tap.sh
           bash -n packaging/homebrew/install-local.sh
           python3 -c 'import yaml; yaml.safe_load(open("action.yml"))'

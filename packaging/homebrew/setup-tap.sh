@@ -49,6 +49,8 @@ WORK_DIR="$(mktemp -d)"
 trap 'rm -rf "${WORK_DIR}"' EXIT
 
 FORMULA_PATH="${WORK_DIR}/jbhttp.rb"
+CASK_PATH="${WORK_DIR}/jbhttp-desktop.rb"
+HAS_CASK="false"
 
 if [[ -n "${FORMULA_OVERRIDE}" ]]; then
   cp "${FORMULA_OVERRIDE}" "${FORMULA_PATH}"
@@ -60,6 +62,15 @@ elif [[ -n "${TAG}" ]]; then
     --repo "${SOURCE_REPO}" \
     --checksums "${WORK_DIR}/checksums.txt" \
     --output "${FORMULA_PATH}"
+  if grep -q "jbhttp-desktop-${TAG}-macos-arm64.dmg" "${WORK_DIR}/checksums.txt" \
+     && grep -q "jbhttp-desktop-${TAG}-macos-x64.dmg" "${WORK_DIR}/checksums.txt"; then
+    bash "${SCRIPT_DIR}/generate-cask.sh" \
+      --tag "${TAG}" \
+      --repo "${SOURCE_REPO}" \
+      --checksums "${WORK_DIR}/checksums.txt" \
+      --output "${CASK_PATH}"
+    HAS_CASK="true"
+  fi
 else
   echo "No --tag specified; using source-build formula ${SCRIPT_DIR}/jbhttp.rb"
   cp "${SCRIPT_DIR}/jbhttp.rb" "${FORMULA_PATH}"
@@ -78,21 +89,29 @@ echo "Cloning ${TAP_REPO}..."
 gh repo clone "${TAP_REPO}" "${WORK_DIR}/tap"
 mkdir -p "${WORK_DIR}/tap/Formula"
 cp "${FORMULA_PATH}" "${WORK_DIR}/tap/Formula/jbhttp.rb"
+if [[ "${HAS_CASK}" == "true" ]]; then
+  mkdir -p "${WORK_DIR}/tap/Casks"
+  cp "${CASK_PATH}" "${WORK_DIR}/tap/Casks/jbhttp-desktop.rb"
+fi
 
 cd "${WORK_DIR}/tap"
 git add Formula/jbhttp.rb
+if [[ "${HAS_CASK}" == "true" ]]; then
+  git add Casks/jbhttp-desktop.rb
+fi
 if git diff --cached --quiet; then
-  echo "Formula/jbhttp.rb is already up to date in ${TAP_REPO}."
+  echo "Tap repository ${TAP_REPO} is already up to date."
 else
-  COMMIT_MSG="feat(jbhttp): update formula${TAG:+ to ${TAG}}"
+  COMMIT_MSG="feat(jbhttp): update formula${HAS_CASK:+ & desktop cask}${TAG:+ to ${TAG}}"
   git commit -m "${COMMIT_MSG}"
   git push origin HEAD
-  echo "Published Formula/jbhttp.rb to https://github.com/${TAP_REPO}"
+  echo "Published to https://github.com/${TAP_REPO}"
 fi
 
 echo ""
 echo "Users can now install jbhttp via Homebrew:"
-echo "  brew tap ${OWNER}/tap"
-echo "  brew install jbhttp"
-echo "Or in a single command:"
 echo "  brew install ${OWNER}/tap/jbhttp"
+if [[ "${HAS_CASK}" == "true" ]]; then
+  echo "And install the macOS Desktop app via Homebrew Cask:"
+  echo "  brew install --cask ${OWNER}/tap/jbhttp-desktop"
+fi
