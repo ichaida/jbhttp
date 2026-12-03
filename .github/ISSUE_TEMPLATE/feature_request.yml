@@ -1,0 +1,33 @@
+name: Feature Request
+description: Propose a JetBrains HTTP Client feature, IDE enhancement, or protocol addition
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - ".http Syntax / Parser"
+        - "JavaScript Scripting API"
+        - "Protocols (HTTP / GraphQL / WebSocket / gRPC)"
+        - "Environments / Auth / Security"
+        - "Ratatui TUI"
+        - "Desktop IDE (Tauri v2)"
+        - "CLI / CI GitHub Action"
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Use Case
+      description: What workflow or JetBrains HTTP Client feature are you trying to use?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Share an example `.http` snippet, CLI flag, or UI behavior you'd expect.

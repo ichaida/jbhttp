@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: GitHub Discussions (Q&A & Ideas)
+    url: https://github.com/ichaida/jbhttp/discussions
+    about: Ask questions, share `.http` workflows, or discuss ideas before opening an issue.
+  - name: Documentation & Reference Guides
+    url: https://github.com/ichaida/jbhttp/tree/main/docs
+    about: Read the .http syntax guide, JS scripting API, environment/secrets reference, and CI docs.

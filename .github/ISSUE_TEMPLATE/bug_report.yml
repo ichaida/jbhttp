@@ -1,0 +1,41 @@
+name: Bug Report
+description: Report a bug in the CLI, Ratatui TUI, Desktop IDE, or Rust library
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - CLI (`jbhttp run/list/validate/...`)
+        - Ratatui TUI (`jbhttp tui`)
+        - Desktop IDE (Tauri v2)
+        - Core Library (`jbhttp` crate)
+        - GitHub Action (`action.yml`)
+        - Homebrew / Packaging
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version & OS
+      placeholder: "e.g. jbhttp v0.1.0, macOS 15.2 (arm64)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear description of the bug and what you expected to happen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal `.http` reproduction
+      description: Paste a sanitized `.http` snippet (remove any real tokens/secrets!) and command to reproduce.
+      render: http
