@@ -138,18 +138,36 @@ jobs:
         env:
           TAG: ${{ inputs.tag || github.ref_name }}
           TARGET: ${{ matrix.target }}
+          LABEL: ${{ matrix.label }}
           BUNDLES: ${{ matrix.bundles }}
-          # Optional macOS signing/notarization secrets (works unsigned when unset)
-          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          # Populated below only when signing is enabled; never passed as empty strings.
+          APPLE_CERTIFICATE_SECRET: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD_SECRET: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY_SECRET: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID_SECRET: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD_SECRET: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID_SECRET: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           set -euo pipefail
           VERSION="${TAG#v}"
           EXTRA_ARGS=()
+
+          # Optional macOS code signing + notarization. Only export the APPLE_* variables
+          # Tauri reads when a certificate is actually configured: exporting them as empty
+          # strings makes Tauri attempt (and fail) to import an empty PKCS#12 blob.
+          # Tauri's bundler performs the certificate import itself.
+          if [[ -n "${APPLE_CERTIFICATE_SECRET}" && "${LABEL}" == macos-* ]]; then
+            export APPLE_CERTIFICATE="${APPLE_CERTIFICATE_SECRET}"
+            export APPLE_CERTIFICATE_PASSWORD="${APPLE_CERTIFICATE_PASSWORD_SECRET}"
+            export APPLE_SIGNING_IDENTITY="${APPLE_SIGNING_IDENTITY_SECRET}"
+            export APPLE_ID="${APPLE_ID_SECRET}"
+            export APPLE_PASSWORD="${APPLE_PASSWORD_SECRET}"
+            export APPLE_TEAM_ID="${APPLE_TEAM_ID_SECRET}"
+            echo "macOS code signing enabled."
+          else
+            echo "No signing certificate configured; building an unsigned bundle."
+          fi
+
           if [[ "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
             EXTRA_ARGS+=(--config "{\"version\":\"${VERSION}\"}")
           fi
