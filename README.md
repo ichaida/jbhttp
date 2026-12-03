@@ -1,11 +1,24 @@
-# `jbhttp` — JetBrains HTTP Client in Rust
+<p align="center">
+  <img src="desktop/src-tauri/icons/app-icon.svg" alt="jbhttp logo" width="88" height="88" />
+</p>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Rust](https://img.shields.io/badge/Rust-2021-orange.svg)](https://www.rust-lang.org/)
+<h1 align="center">jbhttp</h1>
 
-A fast, standalone Rust implementation of the [JetBrains HTTP Client](https://www.jetbrains.com/help/idea/http-client-in-product-code-editor.html) featuring a **reusable Rust library**, an **`ijhttp`-compatible CLI runner**, an interactive **[Ratatui](https://ratatui.rs/) Terminal UI**, and a native **JetBrains-style Desktop IDE UI built with [Tauri v2](https://v2.tauri.app/)**.
+<p align="center">
+  <strong>The JetBrains HTTP Client format — without the JVM and without the IDE.</strong><br/>
+  Standalone Rust CLI runner, interactive Ratatui TUI, Tauri v2 JetBrains-style Desktop IDE, and reusable Rust library.
+</p>
 
-Run, test, and inspect `.http` and `.rest` files anywhere — in your terminal, CI/CD pipelines, or embedded inside your own Rust tools — without needing a JVM or IDE open.
+<p align="center">
+  <a href="https://github.com/ichaida/jbhttp/actions/workflows/ci.yml"><img src="https://github.com/ichaida/jbhttp/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/ichaida/jbhttp/releases/latest"><img src="https://img.shields.io/github/v/release/ichaida/jbhttp?color=3574F0" alt="Latest Release" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-34D399.svg" alt="License: MIT" /></a>
+  <a href="https://github.com/ichaida/jbhttp/discussions"><img src="https://img.shields.io/badge/Discussions-Ask%20a%20Question-8B5CF6" alt="GitHub Discussions" /></a>
+</p>
+
+Point `jbhttp` at your existing `.http` / `.rest` files and `http-client.env.json` environments — same syntax, same pre-request & response handler JS scripts, same cookie/history conventions — anywhere: in your terminal, in GitHub Actions CI, or in a lightweight native desktop app.
+
+> **Documentation:** [Home](docs/Home.md) · [HTTP File Syntax](docs/HTTP-File-Syntax.md) · [Scripting API](docs/Scripting-API.md) · [Environments & Secrets](docs/Environments-and-Secrets.md) · [CI & GitHub Actions](docs/CI-and-GitHub-Actions.md) · [Migration Guide](docs/Migration-Guide.md)
 
 ---
 
@@ -55,6 +68,8 @@ Install the macOS Desktop IDE (Apple Silicon & Intel):
 brew install --cask ichaida/tap/jbhttp-desktop
 ```
 
+> **macOS Gatekeeper note:** Prebuilt `.dmg` releases are currently unsigned (no Apple Developer ID certificate yet). On first launch, right-click `jbhttp.app` → **Open**, or run `xattr -cr /Applications/jbhttp.app`.
+
 Or download prebuilt **CLI archives** (macOS, Linux, Windows) and **Desktop installers** (macOS `.dmg`, Windows `.msi` / `-setup.exe`) directly from [GitHub Releases](https://github.com/ichaida/jbhttp/releases).
 
 Maintainers can bootstrap or update the tap repository with:
@@ -77,7 +92,7 @@ Use the composite action (`action.yml`) directly in any GitHub Actions workflow 
 - uses: actions/checkout@v4
 
 - name: Run API tests with jbhttp
-  uses: ichaida/jbhttp@main
+  uses: ichaida/jbhttp@v0.1.0
   with:
     files: "examples/demo.http"
     env: dev
@@ -91,7 +106,7 @@ Use the composite action (`action.yml`) directly in any GitHub Actions workflow 
 Or use it in **setup-only mode** (omit `files`) to run custom commands in subsequent steps:
 
 ```yaml
-- uses: ichaida/jbhttp@main
+- uses: ichaida/jbhttp@v0.1.0
   with:
     version: "latest"
 
@@ -396,9 +411,14 @@ Tagging a version (e.g., `git tag v0.1.0 && git push origin v0.1.0`) triggers `.
 
 ---
 
-## Contributing
+## Documentation & Community
 
-Contributions, bug reports, and feature requests are welcome! Feel free to open an issue or submit a pull request.
+- **Reference Docs**: Browse the full guides under [`docs/`](docs/Home.md) — [HTTP Syntax](docs/HTTP-File-Syntax.md), [JS Scripting API](docs/Scripting-API.md), [Environments & Secrets](docs/Environments-and-Secrets.md), [CI & GitHub Actions](docs/CI-and-GitHub-Actions.md), and [Migration Guide](docs/Migration-Guide.md).
+- **Screenshots & Demos**: See [`docs/media/README.md`](docs/media/README.md) for the media guide.
+- **Discussions**: Ask questions or share `.http` workflows in [GitHub Discussions](https://github.com/ichaida/jbhttp/discussions).
+- **Changelog**: See [CHANGELOG.md](CHANGELOG.md).
+- **Security**: See [SECURITY.md](SECURITY.md) for our vulnerability disclosure process and security architecture.
+- **Contributing**: Contributions, bug reports, and feature requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
